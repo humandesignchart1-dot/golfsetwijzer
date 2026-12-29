@@ -18,7 +18,7 @@ homefaq=[('Welke golfset is het beste voor een beginner?','Een halve set van zes
 ('Welke golfschoenen heb ik nodig in Nederland?','Waterdichte schoenen als je het hele jaar speelt. Op een vlakke baan is spikeless meestal genoeg. Op drassige of heuvelachtige banen geven spikes meer grip.'),
 ('Wat kost het om te beginnen met golf?','Een startuitrusting kost ongeveer € 340 tot € 385. Dat is een halve set, een tas, instapschoenen en twaalf ballen. Lessen en greenfees komen erbij.')]
 def faq(q):return '<section class="faq"><h2>Veelgestelde vragen</h2>'+''.join(f'<details{" open" if n==0 else ""}><summary><h3>{x}</h3></summary><p>{y}</p></details>' for n,(x,y) in enumerate(q))+'</section>' if q else ''
-def srcs(s):return '<section class="src"><h2>Bronnen</h2><ul>'+''.join(f'<li><a href="{html.escape(SRC[i][1])}" target="_blank" rel="noopener">{html.escape(SRC[i][0])}</a></li>' for i in s)+'</ul></section>'
+def srcs(s):return '' if not s else '<section class="src"><h2>Bronnen</h2><ul>'+''.join(f'<li><a href="{html.escape(SRC[i][1])}" target="_blank" rel="noopener">{html.escape(SRC[i][0])}</a></li>' for i in s)+'</ul></section>'
 def body(p):
     b=p['body']
     for x,y in rep.items(): b=b.replace(x,y)
@@ -50,6 +50,7 @@ def pagebody(p):
     def h(m):
         d=f'{p["slug"]}-{len(toc)+1}';toc.append((d,m[1]));return f'<h2 id="{d}">{m[1]}</h2>'
     bd=re.sub(r'<h2>(.*?)</h2>',h,body(p)+faq(p['faq']))
+    info=p['soort']=='info'
     tc='<aside class="toc"><strong>Op deze pagina</strong>'+''.join(f'<a href="#{d}">{x}</a>' for d,x in toc)+'</aside>'
     if tl: more=[q for q in guides if q['tool']==p['tool']] or [PG['welke-clubs'],PG['afstanden-per-club']]
     else:
@@ -58,29 +59,29 @@ def pagebody(p):
     if tl and p['tool']=='set': more=[PG['maat-golfclubs'],PG['golfsets-vergelijken']]
     if tl and p['tool']=='tas': more=[PG['ballen-schoenen-tas'],PG['halve-of-hele-golfset']]
     if tl and p['tool']=='putter': more=[PG['welke-clubs'],PG['golfbegrippen']]
-    crumb='<a href="{L:index}">Home</a> <span aria-hidden="true">/</span> '+('<a href="{H:keuzehulpen}">Keuzehulpen</a>' if tl else '<a href="{H:gidsen}">Gidsen</a>')
-    cta='' if tl else f'<p class="next"><a class="btn" href="{{L:{t["slug"]}}}">Doe de keuzehulp: {t["nav"].lower()}</a></p>'
-    return f'''<header class="ph"><div class="in"><p>{crumb}</p><h1>{p["title"]}</h1><p class="lead"><strong>Kort antwoord:</strong> {p["answer"]}</p><p class="small">Door de redactie van {NAME}. Bijgewerkt op <time datetime="{DATE}">{DN}</time>.</p></div></header>{toolbox(p['tool']) if tl else ''}<div class="in art"><article>{bd}{srcs(p["src"])}{cta}<section class="more"><h2>Lees verder</h2>{gl(more[:2])}</section></article>{tc}</div>'''
+    crumb='<a href="{L:index}">Home</a> <span aria-hidden="true">/</span> '+(p['nav'] if info else '<a href="{H:keuzehulpen}">Keuzehulpen</a>' if tl else '<a href="{H:gidsen}">Gidsen</a>')
+    cta='' if tl or info else f'<p class="next"><a class="btn" href="{{L:{t["slug"]}}}">Doe de keuzehulp: {t["nav"].lower()}</a></p>'
+    return f'''<header class="ph"><div class="in"><p>{crumb}</p><h1>{p["title"]}</h1><p class="lead">{"" if info else "<strong>Kort antwoord:</strong> "}{p["answer"]}</p><p class="small">{"" if info else f"Door de redactie van {NAME}. "}Bijgewerkt op <time datetime="{DATE}">{DN}</time>.</p></div></header>{toolbox(p['tool']) if tl else ''}<div class="in art"><article>{bd}{srcs(p["src"])}{cta}{"" if info else f"""<section class="more"><h2>Lees verder</h2>{gl(more[:2])}</section>"""}</article>{tc}</div>'''
 links_=''.join(f'<a href="{{L:{t["slug"]}}}">{t["nav"]}</a>' for t in TOOLS)+'<a href="{H:gidsen}">Gidsen</a>'
 nav='<div class="top"><div class="in"><a class="logo" href="{L:index}"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#17694a"/><path d="M10 21V5" stroke="#fff" stroke-width="2"/><path d="M11 5l9 3.5L11 12z" fill="#ef5a41"/></svg>'+NAME+'</a><nav class="row">'+links_+'</nav><details class="menu"><summary>Menu</summary><div>'+links_+'</div></details></div></div>'
 flinks=''.join(f'<a href="{{L:{p["slug"]}}}">{p["nav"]}</a>' for p in guides)
-foot=f'<footer><div class="in"><div><strong>{NAME}</strong><p>Hulp bij het kiezen van golfspullen.</p><p>Links met * kunnen ons commissie opleveren. Jij betaalt niets extra. <a href="{{L:over}}">Onze werkwijze</a></p></div><nav>{links_}{flinks}</nav></div></footer>'
+foot=f'<footer><div class="in"><div><strong>{NAME}</strong><p>Hulp bij het kiezen van golfspullen.</p><p>Links met * kunnen ons commissie opleveren. Jij betaalt niets extra. </p><p><a href="{{L:over}}">Werkwijze</a> &nbsp; <a href="{{L:contact}}">Contact</a> &nbsp; <a href="{{L:privacy}}">Privacy</a></p><p>NOLA Digital, KvK 42159359</p></div><nav>{links_}{flinks}</nav></div></footer>'
 strip=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>','',s))).strip()
 def steps(p):
     m=re.search(r'<h2>(Hoe meet je[^<]*|Hoe test je[^<]*|In welke stappen[^<]*|Hoe verloopt[^<]*)</h2>\s*(?:<p>.*?</p>\s*)?<ol[^>]*>(.*?)</ol>',p['body'],re.S)
     return (strip(m[1]),[strip(x) for x in re.findall(r'<li>(.*?)</li>',m[2],re.S)]) if m else None
 def ld(url,p,q):
     O={'@id':DOM+'/#org'};W={'@id':DOM+'/#website'};pid=url+'#webpage';img={'@type':'ImageObject','url':DOM+'/deelbeeld.png','width':1200,'height':630}
-    g=[{'@type':'Organization','@id':DOM+'/#org','name':NAME,'url':DOM+'/','logo':{'@type':'ImageObject','url':DOM+'/logo.png','width':512,'height':512},'publishingPrinciples':DOM+'/over'},
+    g=[{'@type':'Organization','@id':DOM+'/#org','name':NAME,'url':DOM+'/','logo':{'@type':'ImageObject','url':DOM+'/logo.png','width':512,'height':512},'publishingPrinciples':DOM+'/over','parentOrganization':{'@type':'Organization','name':'NOLA Digital','identifier':{'@type':'PropertyValue','propertyID':'KvK','value':'42159359'},'address':{'@type':'PostalAddress','addressLocality':'Heeze','addressCountry':'NL'}},'contactPoint':{'@type':'ContactPoint','contactType':'customer support','email':MAIL,'availableLanguage':'nl'}},
        {'@type':'WebSite','@id':DOM+'/#website','name':NAME,'url':DOM+'/','inLanguage':'nl-NL','publisher':O}]
     if not p:
         g+=[{'@type':'CollectionPage','@id':pid,'url':url,'name':'Golfspullen kiezen','inLanguage':'nl-NL','isPartOf':W,'about':{'@type':'Thing','name':'Golfuitrusting'},'primaryImageOfPage':img,'dateModified':DATE,'mainEntity':{'@id':DOM+'/#keuzehulpen'}},
             {'@type':'ItemList','@id':DOM+'/#keuzehulpen','name':'Keuzehulpen voor golfspullen','numberOfItems':len(TOOLS),'itemListElement':[{'@type':'ListItem','position':i+1,'name':x['nav'],'url':DOM+'/'+x['slug']} for i,x in enumerate(TOOLS)]}]
     else:
         tl=p['soort']=='tool'
-        g+=[{'@type':'AboutPage' if p['slug']=='over' else 'WebPage','@id':pid,'url':url,'name':p['title'],'description':p['desc'],'inLanguage':'nl-NL','isPartOf':W,'breadcrumb':{'@id':url+'#breadcrumb'},'dateModified':DATE,'primaryImageOfPage':img},
+        g+=[{'@type':{'over':'AboutPage','contact':'ContactPage'}.get(p['slug'],'WebPage'),'@id':pid,'url':url,'name':p['title'],'description':p['desc'],'inLanguage':'nl-NL','isPartOf':W,'breadcrumb':{'@id':url+'#breadcrumb'},'dateModified':DATE,'primaryImageOfPage':img},
             {'@type':'BreadcrumbList','@id':url+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':DOM+'/'},{'@type':'ListItem','position':2,'name':p['title'],'item':url}]}]
-        if p['slug']!='over': g.append({'@type':'Article','@id':url+'#article','headline':p['title'],'description':p['desc'],'abstract':p['answer'],'articleSection':'Keuzehulpen' if tl else 'Gidsen','inLanguage':'nl-NL','datePublished':DATE,'dateModified':DATE,'mainEntityOfPage':{'@id':pid},'image':img,'author':O,'publisher':O,'isAccessibleForFree':True,'citation':[{'@type':'CreativeWork','name':SRC[i][0],'url':SRC[i][1]} for i in p['src']]})
+        if p['slug']!='over' and p['soort']!='info': g.append({'@type':'Article','@id':url+'#article','headline':p['title'],'description':p['desc'],'abstract':p['answer'],'articleSection':'Keuzehulpen' if tl else 'Gidsen','inLanguage':'nl-NL','datePublished':DATE,'dateModified':DATE,'mainEntityOfPage':{'@id':pid},'image':img,'author':O,'publisher':O,'isAccessibleForFree':True,'citation':[{'@type':'CreativeWork','name':SRC[i][0],'url':SRC[i][1]} for i in p['src']]})
         if tl: g.append({'@type':'WebApplication','@id':url+'#keuzehulp','name':'Keuzehulp '+p['nav'].lower(),'url':url,'applicationCategory':'UtilitiesApplication','operatingSystem':'Web','browserRequirements':'JavaScript','inLanguage':'nl-NL','publisher':O,'offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'}})
         if p['slug'] in('golfsets-vergelijken','golfset-kiezen'): g.append({'@type':'ItemList','name':'Halve golfsets voor beginners, volgorde volgens GOLF.NL','itemListOrder':'https://schema.org/ItemListOrderAscending','numberOfItems':len(SETS),'itemListElement':[{'@type':'ListItem','position':s[7],'name':s[0]} for s in SETS]})
         h=steps(p)
