@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://golfsetwijzer.humandesignchart1.workers.dev/sitemap.xml
+Sitemap: https://golfkeuze.nl/sitemap.xml

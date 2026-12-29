@@ -1,6 +1,6 @@
-# Golfsetwijzer
+# Golfkeuze
 
-Nederlandstalige keuzehulp voor beginnende golfers.
+Nederlandstalige keuzehulpen en gidsen voor golfspullen.
 
 - `site/`: de website die Cloudflare publiceert.
 - `bron/`: teksten en ontwerp. Voer daar `python3 build.py` uit en kopieer de nieuwe map `site` naar de hoofdmap.

@@ -197,8 +197,8 @@ faq=[('Wat is het verschil tussen baanpermissie en handicap 54?','De baanpermiss
 src=['ngf','anwb','golfnl','green'])
 
 page(slug='over',nav='Werkwijze',title='Zo maken we onze keuzehulp',
-desc='Hoe Golfsetwijzer adviezen maakt, welke bronnen we gebruiken en hoe we geld verdienen.',
-answer='Golfsetwijzer helpt beginnende golfers in Nederland aan een passende eerste uitrusting. We combineren onafhankelijke tests, officiële regels en winkelprijzen, en noemen bij elke pagina onze bronnen. We verdienen aan sommige winkellinks. Dat verandert de volgorde van de sets niet: die komt van de test van GOLF.NL.',
+desc='Hoe Golfkeuze adviezen maakt, welke bronnen we gebruiken en hoe we geld verdienen.',
+answer='Golfkeuze helpt beginnende golfers in Nederland aan een passende eerste uitrusting. We combineren onafhankelijke tests, officiële regels en winkelprijzen, en noemen bij elke pagina onze bronnen. We verdienen aan sommige winkellinks. Dat verandert de volgorde van de sets niet: die komt van de test van GOLF.NL.',
 body='''<h2>Hoe komt een advies tot stand?</h2><ul><li><strong>Type set:</strong> op basis van hoe vaak je speelt.</li><li><strong>Lengte:</strong> met de tabel van GolfLink, omgerekend naar centimeters.</li><li><strong>Flex:</strong> met de snelheidstabel van MyGolfSpy en GOLF.com.</li><li><strong>Welke sets je ziet:</strong> alles binnen je budget, in de volgorde van GOLF.NL. Welke winkel commissie betaalt, telt niet mee.</li></ul>
 <h2>Hebben jullie de sets zelf getest?</h2><p>Nee. We zeggen het erbij als een oordeel van iemand anders komt. Zodra we zelf testen, staat dat duidelijk op de pagina, met datum en foto’s.</p>
 <h2>Hoe verdient deze site geld?</h2><p>Links met een sterretje (*) zijn bedoeld als affiliatelinks. Koop je via zo’n link iets, dan kunnen we commissie krijgen. Jij betaalt niets extra. Sets zonder commissie staan er net zo goed tussen.</p>
