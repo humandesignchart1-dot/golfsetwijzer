@@ -66,16 +66,29 @@ nav='<div class="top"><div class="in"><a class="logo" href="{L:index}"><svg view
 flinks=''.join(f'<a href="{{L:{p["slug"]}}}">{p["nav"]}</a>' for p in guides)
 foot=f'<footer><div class="in"><div><strong>{NAME}</strong><p>Hulp bij het kiezen van golfspullen.</p><p>Links met * kunnen ons commissie opleveren. Jij betaalt niets extra. <a href="{{L:over}}">Onze werkwijze</a></p></div><nav>{links_}{flinks}</nav></div></footer>'
 strip=lambda s:re.sub(r'\s+',' ',html.unescape(re.sub('<[^>]+>','',s))).strip()
+def steps(p):
+    m=re.search(r'<h2>(Hoe meet je[^<]*|Hoe test je[^<]*|In welke stappen[^<]*|Hoe verloopt[^<]*)</h2>\s*(?:<p>.*?</p>\s*)?<ol[^>]*>(.*?)</ol>',p['body'],re.S)
+    return (strip(m[1]),[strip(x) for x in re.findall(r'<li>(.*?)</li>',m[2],re.S)]) if m else None
 def ld(url,p,q):
-    org={'@type':'Organization','@id':DOM+'/#org','name':NAME,'url':DOM+'/'}
-    g=[org]
-    if p:
-        g+=[{'@type':'Article','headline':p['title'],'description':p['desc'],'inLanguage':'nl-NL','datePublished':DATE,'dateModified':DATE,'mainEntityOfPage':url,'author':{'@id':DOM+'/#org'},'publisher':{'@id':DOM+'/#org'},'citation':[SRC[i][1] for i in p['src']]},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':DOM+'/'},{'@type':'ListItem','position':2,'name':p['title'],'item':url}]}]
-    else: g+=[{'@type':'WebSite','name':NAME,'url':DOM+'/','inLanguage':'nl-NL','publisher':{'@id':DOM+'/#org'}},{'@type':'ItemList','name':'Keuzehulpen voor golfspullen','itemListElement':[{'@type':'ListItem','position':i+1,'name':x['nav'],'url':DOM+'/'+x['slug']} for i,x in enumerate(TOOLS)]}]
-    if p and p['soort']=='tool': g.append({'@type':'WebApplication','name':'Keuzehulp '+p['nav'].lower(),'url':url,'applicationCategory':'SportsApplication','operatingSystem':'Web','inLanguage':'nl-NL','offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'}})
-    if p and p['slug']=='golfsets-vergelijken': g.append({'@type':'ItemList','name':'Halve golfsets voor beginners','itemListElement':[{'@type':'ListItem','position':s[7],'name':s[0]} for s in SETS]})
-    if q: g.append({'@type':'FAQPage','mainEntity':[{'@type':'Question','name':x,'acceptedAnswer':{'@type':'Answer','text':strip(y)}} for x,y in q]})
-    return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False)+'</script>'
+    O={'@id':DOM+'/#org'};W={'@id':DOM+'/#website'};pid=url+'#webpage';img={'@type':'ImageObject','url':DOM+'/deelbeeld.png','width':1200,'height':630}
+    g=[{'@type':'Organization','@id':DOM+'/#org','name':NAME,'url':DOM+'/','logo':{'@type':'ImageObject','url':DOM+'/logo.png','width':512,'height':512},'publishingPrinciples':DOM+'/over'},
+       {'@type':'WebSite','@id':DOM+'/#website','name':NAME,'url':DOM+'/','inLanguage':'nl-NL','publisher':O}]
+    if not p:
+        g+=[{'@type':'CollectionPage','@id':pid,'url':url,'name':'Golfspullen kiezen','inLanguage':'nl-NL','isPartOf':W,'about':{'@type':'Thing','name':'Golfuitrusting'},'primaryImageOfPage':img,'dateModified':DATE,'mainEntity':{'@id':DOM+'/#keuzehulpen'}},
+            {'@type':'ItemList','@id':DOM+'/#keuzehulpen','name':'Keuzehulpen voor golfspullen','numberOfItems':len(TOOLS),'itemListElement':[{'@type':'ListItem','position':i+1,'name':x['nav'],'url':DOM+'/'+x['slug']} for i,x in enumerate(TOOLS)]}]
+    else:
+        tl=p['soort']=='tool'
+        g+=[{'@type':'AboutPage' if p['slug']=='over' else 'WebPage','@id':pid,'url':url,'name':p['title'],'description':p['desc'],'inLanguage':'nl-NL','isPartOf':W,'breadcrumb':{'@id':url+'#breadcrumb'},'dateModified':DATE,'primaryImageOfPage':img},
+            {'@type':'BreadcrumbList','@id':url+'#breadcrumb','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':DOM+'/'},{'@type':'ListItem','position':2,'name':p['title'],'item':url}]}]
+        if p['slug']!='over': g.append({'@type':'Article','@id':url+'#article','headline':p['title'],'description':p['desc'],'abstract':p['answer'],'articleSection':'Keuzehulpen' if tl else 'Gidsen','inLanguage':'nl-NL','datePublished':DATE,'dateModified':DATE,'mainEntityOfPage':{'@id':pid},'image':img,'author':O,'publisher':O,'isAccessibleForFree':True,'citation':[{'@type':'CreativeWork','name':SRC[i][0],'url':SRC[i][1]} for i in p['src']]})
+        if tl: g.append({'@type':'WebApplication','@id':url+'#keuzehulp','name':'Keuzehulp '+p['nav'].lower(),'url':url,'applicationCategory':'UtilitiesApplication','operatingSystem':'Web','browserRequirements':'JavaScript','inLanguage':'nl-NL','publisher':O,'offers':{'@type':'Offer','price':'0','priceCurrency':'EUR'}})
+        if p['slug'] in('golfsets-vergelijken','golfset-kiezen'): g.append({'@type':'ItemList','name':'Halve golfsets voor beginners, volgorde volgens GOLF.NL','itemListOrder':'https://schema.org/ItemListOrderAscending','numberOfItems':len(SETS),'itemListElement':[{'@type':'ListItem','position':s[7],'name':s[0]} for s in SETS]})
+        h=steps(p)
+        if h: g.append({'@type':'HowTo','name':h[0],'inLanguage':'nl-NL','step':[{'@type':'HowToStep','position':i+1,'text':x} for i,x in enumerate(h[1])]})
+        dt=re.findall(r'<dt>(.*?)</dt><dd>(.*?)</dd>',p['body'])
+        if dt: g.append({'@type':'DefinedTermSet','@id':url+'#begrippen','name':p['title'],'inLanguage':'nl-NL','hasDefinedTerm':[{'@type':'DefinedTerm','name':strip(a),'description':strip(c),'inDefinedTermSet':{'@id':url+'#begrippen'}} for a,c in dt]})
+    if q: g.append({'@type':'FAQPage','@id':url+'#faq','isPartOf':{'@id':pid},'inLanguage':'nl-NL','mainEntity':[{'@type':'Question','name':x,'acceptedAnswer':{'@type':'Answer','text':strip(y)}} for x,y in q]})
+    return '<script type="application/ld+json">'+json.dumps({'@context':'https://schema.org','@graph':g},ensure_ascii=False).replace('</','<\\/')+'</script>'
 lk=lambda s,f:re.sub(r'\{L:([\w-]+)\}',lambda m:f(m[1]),re.sub(r'\{H:([\w-]+)\}',lambda m:f('#'+m[1]),s))
 shutil.rmtree('site',ignore_errors=True);os.makedirs('site')
 site=lambda s:'./' if s=='index' else './'+s if s[0]=='#' else s
@@ -85,7 +98,7 @@ for p in [None]+P:
     s=p['slug'] if p else 'index';url=DOM+'/'+('' if not p else s)
     t='Golfspullen kiezen: keuzehulp voor set, bal, schoenen en meer' if not p else p['title'];d='Gratis keuzehulpen voor golfers: vind de golfset, bal, schoenen, tas, driver, putter of afstandsmeter die bij je past. Met tabellen, prijzen en bronnen.' if not p else p['desc']
     h=f'''<!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | {NAME}</title><meta name="description" content="{html.escape(d)}"><link rel="canonical" href="{url}"><meta property="og:type" content="{'article' if p else 'website'}"><meta property="og:title" content="{t}"><meta property="og:description" content="{html.escape(d)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="nl_NL"><meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large"><link rel="stylesheet" href="style.css">{ld(url,p,p['faq'] if p else homefaq)}</head><body>{nav}<main>{pagebody(p) if p else homebody()}</main>{foot}<script src="links.js"></script><script>window.SETS={sj};{stackjs}</script><script src="app.js"></script></body></html>'''
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{t} | {NAME}</title><meta name="description" content="{html.escape(d)}"><link rel="canonical" href="{url}"><meta property="og:type" content="{'article' if p else 'website'}"><meta property="og:title" content="{t}"><meta property="og:description" content="{html.escape(d)}"><meta property="og:url" content="{url}"><meta property="og:locale" content="nl_NL"><meta property="og:site_name" content="{NAME}"><meta property="og:image" content="{DOM}/deelbeeld.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="logo.png"><meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large"><link rel="stylesheet" href="style.css">{ld(url,p,p['faq'] if p else homefaq)}</head><body>{nav}<main>{pagebody(p) if p else homebody()}</main>{foot}<script src="links.js"></script><script>window.SETS={sj};{stackjs}</script><script src="app.js"></script></body></html>'''
     open(f'site/{s}.html','w').write(fixshop(lk(h,site)))
 font="@font-face{font-family:'Hanken Grotesk';src:url(fonts/hanken-grotesk.woff2) format('woff2');font-weight:100 900;font-display:swap}\n"
 open('site/style.css','w').write(font+CSS);open('site/app.js','w').write(JS)
@@ -103,3 +116,4 @@ art=f'''<!DOCTYPE html>
 open('index.html','w').write(fixshop(lk(art,lambda s:'#'+s.lstrip('#'))))
 
 os.makedirs('site/fonts');shutil.copy('fonts/hanken-grotesk.woff2','site/fonts/hanken-grotesk.woff2');shutil.copy('fonts/LICENSE.txt','site/fonts/LICENSE.txt')
+for f in ('logo.png','deelbeeld.png'): shutil.copy('beeld/'+f,'site/'+f)
