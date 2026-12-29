@@ -1,6 +1,6 @@
 import json,re,os,shutil,html
 from content import *
-NAME='Golfsetwijzer';DOM='https://golfsetwijzer.pages.dev';DATE='2026-12-29';DN='29 december 2026'
+NAME='Golfsetwijzer';DOM='https://golfsetwijzer.humandesignchart1.workers.dev';DATE='2026-12-29';DN='29 december 2026'
 CSS=open('style.css').read();JS=open('app.js').read()
 links={'jumbo':'https://www.jumbosports.com/','bol':'https://www.bol.com/','decathlon':'https://www.decathlon.nl/sporten/golf'}
 sj=json.dumps([dict(n=s[0],p=s[2],c=s[1],d=s[4],tas=s[3],w=s[5],plus=s[8],min=s[9]) for s in SETS],ensure_ascii=False)
